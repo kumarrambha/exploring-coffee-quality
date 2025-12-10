@@ -1,0 +1,54 @@
+import pandas as pd
+import numpy as np
+53
+# Load the dataset
+file_path = 'coffee_quality_data.csv' # Update with the correct file path
+data = pd.read_csv(file_path)
+# View initial dataset information
+print("Initial Dataset Info:")
+print(data.info())
+print("\nSample Data:")
+print(data.head())
+# Step 1: Handling Missing Values
+print("\nMissing Values Before:")
+print(data.isnull().sum())
+# Numerical columns - fill missing values with the mean
+num_columns = data.select_dtypes(include=[np.number]).columns
+data[num_columns] = data[num_columns].apply(lambda col: col.fillna(col.mean()), axis=0)
+# Categorical columns - fill missing values with the mode
+cat_columns = data.select_dtypes(include=[object]).columns
+data[cat_columns] = data[cat_columns].apply(lambda col: col.fillna(col.mode()[0]), axis=0)
+print("\nMissing Values After:")
+print(data.isnull().sum())
+54
+# Step 2: Handling Duplicates
+print("\nDuplicate Entries:", data.duplicated().sum())
+data.drop_duplicates(inplace=True)
+# Step 3: Handling Outliers using IQR method
+def handle_outliers(column):
+ Q1 = data[column].quantile(0.25)
+ Q3 = data[column].quantile(0.75)
+ IQR = Q3 - Q1
+ lower_bound = Q1 - 1.5 * IQR
+ upper_bound = Q3 + 1.5 * IQR
+ data[column] = np.where(data[column] < lower_bound, lower_bound, data[column])
+ data[column] = np.where(data[column] > upper_bound, upper_bound, data[column])
+num_cols = ['Acidity', 'Aroma', 'Flavor', 'Body', 'Aftertaste', 'Sweetness', 'Overall Score']
+for col in num_cols:
+ handle_outliers(col)
+# Step 4: Encoding Categorical Variables
+for col in cat_columns:
+ data[col] = data[col].astype('category').cat.codes
+# Step 5: Normalizing Numerical Features (Min-Max Scaling)
+55
+for col in num_cols:
+ data[col] = (data[col] - data[col].min()) / (data[col].max() - data[col].min())
+# Step 6: Final Dataset Information
+print("\nFinal Dataset Info:")
+print(data.info())
+print("\nSample Processed Data:")
+print(data.head())
+# Save the cleaned dataset
+cleaned_file_path = 'cleaned_coffee_quality_data.csv'
+data.to_csv(cleaned_file_path, index=False)
+print(f"\nCleaned dataset saved to: {cleaned_file_path}")

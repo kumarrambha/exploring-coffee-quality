@@ -1,0 +1,26 @@
+DAX Queries
+AvgArom# Avg flavor,Aroma,Acidity,Body
+AvgFlavor = AVERAGE(CoffeeData[Flavor])
+a = AVERAGE(CoffeeData[Aroma])
+AvgAcidity = AVERAGE(CoffeeData[Acidity])
+AvgBody = AVERAGE(CoffeeData[Body])
+#Count By Processing
+CountByProcessingMethod= 
+COUNTROWS(SUMMARIZE(CoffeeData,CoffeeData[Processing Method]))
+#Sample BY Region
+SamplesByRegion = COUNTROWS(SUMMARIZE(CoffeeData, CoffeeData[Region]))
+#Avg Quality With And Without Defects
+AvgQualityWithDefects = 
+CALCULATE(
+ AVERAGE(CoffeeData[Overall Score]),
+ FILTER(CoffeeData, CoffeeData[Defect Count] > 0)
+57
+)
+AvgQualityWithoutDefects = 
+CALCULATE(
+ AVERAGE(CoffeeData[Overall Score]),
+ FILTER(CoffeeData, CoffeeData[Defect Count] = 0)
+)
+#Acidity Flavor Correlation
+AcidityFlavorCorrelation = 
+CORREL(CoffeeData[Acidity], CoffeeData[Flavor])
